@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: firearchunter-lol-coach
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: RIOT_REGION
+        value: asia
+      - key: RIOT_PLATFORM
+        value: kr
+      - key: RIOT_GAME_NAME
+        value: 파이어애크헌터
+      - key: RIOT_TAG_LINE
+        value: KR1
+      - key: RIOT_API_KEY
+        sync: false

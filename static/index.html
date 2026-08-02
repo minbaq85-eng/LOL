@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>파이어애크헌터 원딜 코치</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: #101b2d;
+      --panel2: #14243b;
+      --line: #263a5c;
+      --text: #eef5ff;
+      --muted: #91a4c4;
+      --gold: #f5c86b;
+      --red: #ff6b7a;
+      --green: #6df0b1;
+      --blue: #71a7ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #182d50, var(--bg) 45%);
+      color: var(--text);
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 18px 72px; }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.5fr .9fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(20,36,59,.96), rgba(10,18,32,.96));
+      border: 1px solid rgba(113,167,255,.22);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.28);
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(26px, 5vw, 46px); }
+    h2 { margin: 0 0 14px; font-size: 20px; }
+    p { color: var(--muted); line-height: 1.55; }
+    .pill {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 12px;
+      color: var(--muted);
+      margin: 4px 4px 4px 0;
+      background: rgba(255,255,255,.03);
+      font-size: 14px;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 15px;
+      cursor: pointer;
+      color: #06101f;
+      background: linear-gradient(135deg, var(--gold), #ffe39b);
+      font-weight: 800;
+    }
+    button.secondary { background: #203453; color: var(--text); border: 1px solid var(--line); }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 18px; }
+    .metric { background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+    .metric b { display: block; font-size: 28px; margin-top: 6px; }
+    .muted { color: var(--muted); }
+    .ok { color: var(--green); }
+    .bad { color: var(--red); }
+    .blue { color: var(--blue); }
+    .gold { color: var(--gold); }
+    .sections { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+    table { width: 100%; border-collapse: collapse; overflow: hidden; border-radius: 14px; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left; font-size: 14px; }
+    th { color: var(--muted); font-weight: 700; }
+    .mission { padding: 12px; border-radius: 14px; background: rgba(245,200,107,.1); border: 1px solid rgba(245,200,107,.25); margin-bottom: 10px; }
+    .status { min-height: 22px; margin-top: 12px; color: var(--muted); }
+    footer { text-align: center; color: var(--muted); margin-top: 26px; font-size: 13px; }
+    @media (max-width: 820px) {
+      .hero, .sections { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="card">
+        <h1>파이어애크헌터 원딜 코치</h1>
+        <p>Riot API로 최근 솔로랭크 전적을 가져와서 승률, KDA, CS, 딜량, 챔피언별 성적, 패배 원인을 자동 분석합니다.</p>
+        <span class="pill">Riot ID: 파이어애크헌터#KR1</span>
+        <span class="pill">주 포지션: 원딜</span>
+        <span class="pill">최근 주력: 미스 포춘</span>
+        <span class="pill">확인 티어: 실버 III 55LP</span>
+        <div class="controls">
+          <button onclick="loadAnalyze(20)">20게임 분석</button>
+          <button class="secondary" onclick="loadAnalyze(50)">50게임 분석</button>
+          <button class="secondary" onclick="loadAnalyze(100)">100게임 분석</button>
+        </div>
+        <div id="status" class="status">서버 연결 대기 중</div>
+      </div>
+      <div class="card">
+        <h2>오늘의 원딜 기준</h2>
+        <div class="mission">1. 10분 CS 65개 이상</div>
+        <div class="mission">2. 첫 용 전투 전 무리한 앞포지션 금지</div>
+        <div class="mission">3. 미스포춘 궁극기는 먼저 쓰기보다 아군 CC 확인 후 사용</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="metric"><span class="muted">최근 게임</span><b id="games">-</b></div>
+      <div class="metric"><span class="muted">승률</span><b id="winRate">-</b></div>
+      <div class="metric"><span class="muted">평균 KDA</span><b id="avgKda">-</b></div>
+      <div class="metric"><span class="muted">분당 CS</span><b id="avgCs">-</b></div>
+    </section>
+
+    <section class="sections">
+      <div class="card">
+        <h2>챔피언별 성적</h2>
+        <table>
+          <thead><tr><th>챔피언</th><th>게임</th><th>승률</th></tr></thead>
+          <tbody id="champions"><tr><td colspan="3" class="muted">분석 버튼을 눌러주세요.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>패배 원인 TOP</h2>
+        <table>
+          <thead><tr><th>원인</th><th>횟수</th></tr></thead>
+          <tbody id="reasons"><tr><td colspan="2" class="muted">분석 후 표시됩니다.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sections">
+      <div class="card">
+        <h2>AI 코칭 미션</h2>
+        <div id="missions"><p class="muted">최근 전적 분석 후 다음 경기 미션 3개가 표시됩니다.</p></div>
+      </div>
+      <div class="card">
+        <h2>최근 경기</h2>
+        <table>
+          <thead><tr><th>챔피언</th><th>결과</th><th>KDA</th><th>CS/분</th><th>딜량</th></tr></thead>
+          <tbody id="matches"><tr><td colspan="5" class="muted">아직 불러온 경기가 없습니다.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>API 키는 서버 환경변수에서만 사용됩니다. 브라우저 화면에는 노출되지 않습니다.</footer>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById("status");
+
+    function pctClass(value) {
+      if (value >= 55) return "ok";
+      if (value < 45) return "bad";
+      return "gold";
+    }
+
+    async function loadAnalyze(count) {
+      statusEl.textContent = `${count}게임 전적을 Riot API에서 불러오는 중...`;
+      try {
+        const res = await fetch(`/api/analyze?count=${count}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "분석 실패");
+
+        const s = data.analysis.summary;
+        document.getElementById("games").textContent = `${s.games}게임`;
+        document.getElementById("winRate").innerHTML = `<span class="${pctClass(s.winRate)}">${s.winRate}%</span>`;
+        document.getElementById("avgKda").textContent = s.avgKda;
+        document.getElementById("avgCs").textContent = s.avgCsPerMin;
+
+        document.getElementById("champions").innerHTML = data.analysis.champions.map(c => `
+          <tr>
+            <td>${c.champion}</td>
+            <td>${c.games}</td>
+            <td class="${pctClass(c.winRate)}">${c.winRate}%</td>
+          </tr>
+        `).join("") || `<tr><td colspan="3" class="muted">챔피언 데이터 없음</td></tr>`;
+
+        document.getElementById("reasons").innerHTML = data.analysis.lossReasons.map(r => `
+          <tr><td>${r.reason}</td><td>${r.count}</td></tr>
+        `).join("") || `<tr><td colspan="2" class="muted">뚜렷한 반복 패배 원인이 적습니다.</td></tr>`;
+
+        document.getElementById("missions").innerHTML = data.analysis.missions.map(m => `
+          <div class="mission">${m}</div>
+        `).join("");
+
+        document.getElementById("matches").innerHTML = data.analysis.matches.slice(0, 10).map(m => `
+          <tr>
+            <td>${m.champion}</td>
+            <td class="${m.win ? "ok" : "bad"}">${m.win ? "승" : "패"}</td>
+            <td>${m.kills}/${m.deaths}/${m.assists}</td>
+            <td>${m.csPerMin}</td>
+            <td>${m.damage.toLocaleString()}</td>
+          </tr>
+        `).join("");
+
+        const rank = data.rank ? `${data.rank.tier} ${data.rank.rank} ${data.rank.leaguePoints}LP` : "랭크 정보 없음";
+        statusEl.textContent = `${data.riotId} / ${rank} / ${count}게임 분석 완료`;
+      } catch (err) {
+        statusEl.innerHTML = `<span class="bad">${err.message}</span>`;
+      }
+    }
+
+    fetch("/api/health")
+      .then(r => r.json())
+      .then(d => {
+        statusEl.textContent = d.riot_key_loaded
+          ? "서버 준비 완료. 분석 버튼을 눌러주세요."
+          : "서버는 켜졌지만 RIOT_API_KEY가 없습니다.";
+      })
+      .catch(() => statusEl.textContent = "서버 연결 확인이 필요합니다.");
+  </script>
+</body>
+</html>
